@@ -1,0 +1,6 @@
+{
+  "name": "행운의 3색 로또 (Lucky 3-Way Lotto 6/45)",
+  "description": "일반 3×3 스도쿠, 12지간 나침반, 50칸 확장 전통 윷놀이 3가지 인터랙티브 방식으로 통계 균형이 검증된 한국 로또 6/45 행운 번호를 추출하는 시니어 친화 모바일 웹 앱입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

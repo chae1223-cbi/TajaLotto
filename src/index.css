@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+
+    /* Lucky 3-Way Lotto 6/45 MiniApp Design Tokens */
+    --bg-canvas: #fbf9f5;
+    --bg-surface: #ffffff;
+    --bg-muted: #f3efea;
+    --surface-container-highest: #e5e2e1;
+
+    --brand-gold: #d97706;
+    --brand-gold-deep: #8d4b00;
+    --brand-gold-bright: #f59e0b;
+    --brand-gold-fixed: #ffdcc3;
+
+    --dancheong-red: #dc2626;
+    --dancheong-red-deep: #bb0112;
+    --dancheong-blue: #2563eb;
+    --dancheong-blue-deep: #0051d5;
+    --dancheong-green: #059669;
+
+    --ink-primary: #1a1a1a;
+    --ink-secondary: #4b5563;
+    --ink-warm: #554336;
+    --border-crisp: #d1d5db;
+    --border-soft: #e5e7eb;
+    --outline-variant: #dbc2b0;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--surface-container-highest);
+    color: var(--ink-primary);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Elevation Hierarchy */
+.elevation-1 {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow:
+    0 4px 12px -2px rgba(26, 26, 26, 0.05),
+    0 2px 4px -1px rgba(26, 26, 26, 0.03);
+}
+
+.elevation-2-gold {
+  box-shadow:
+    0 6px 16px -3px rgba(217, 119, 6, 0.25),
+    0 2px 6px -1px rgba(0, 0, 0, 0.06);
+}
+
+.elevation-3-bar {
+  box-shadow: 0 -4px 20px rgba(26, 26, 26, 0.08);
+}
+
+/* Donghaeng Lotto Ball Radial Gloss Overlay */
+.lotto-ball-gloss {
+  background-image: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    transparent 62%
+  );
+}
+
+/* Traditional Pattern Badge (전통 문양 뱃지) */
+.dancheong-badge-gold {
+  background-color: #d97706;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 248, 225, 0.45);
+}
+
+.dancheong-badge-red {
+  background-color: #dc2626;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 218, 214, 0.45);
+}
+
+.dancheong-badge-green {
+  background-color: #059669;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgba(209, 250, 229, 0.45);
+}
+
+.dancheong-badge-blue {
+  background-color: #2563eb;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgba(219, 225, 255, 0.45);
+}
+
+/* Primary & Secondary Tactile Buttons */
+.btn-primary-gold {
+  background-color: #d97706;
+  color: #ffffff;
+  border-top: 1px solid rgba(255, 243, 199, 0.55);
+  box-shadow:
+    0 4px 12px -2px rgba(141, 75, 0, 0.28),
+    0 2px 4px -1px rgba(26, 26, 26, 0.08);
+}
+
+.btn-primary-gold:hover:not(:disabled) {
+  background-color: #b15f00;
+}
+
+.btn-primary-gold:active:not(:disabled) {
+  transform: scale(0.98);
+  background-color: #8d4b00;
+}
+
+.btn-secondary-hanji {
+  background-color: #ffffff;
+  color: #1a1a1a;
+  border: 1.5px solid #d1d5db;
+}
+
+.btn-secondary-hanji:hover:not(:disabled) {
+  background-color: #f3efea;
+  border-color: #887364;
+}
+
+.btn-secondary-hanji:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+@keyframes cellShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-cell-shake {
+  animation: cellShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes yutToss {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-28px) rotate(-18deg) scale(1.06);
+  }
+  65% {
+    transform: translateY(-14px) rotate(14deg) scale(1.03);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+.animate-yut-toss {
+  animation: yutToss 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.78);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Hide scrollbars cleanly for horizontal round filter chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
