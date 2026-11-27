@@ -57,6 +57,7 @@ import { LuckyPouchView } from './LuckyPouchView';
 import { ActiveLottoResult, ResultBallTray } from './ResultBallTray';
 import { StandardSudokuView } from './StandardSudokuView';
 import { TuhoGameView } from './TuhoGameView';
+import { TossBannerAd } from './TossBannerAd';
 import { YutBoardView } from './YutBoardView';
 import { ZodiacCompassView } from './ZodiacCompassView';
 
@@ -68,12 +69,16 @@ const MODE_TABS: Array<{ code: GAME_MODE; buttonLabel: string; colSpan: string }
   { code: GAME_MODE.M05, buttonLabel: '전통 투호 던지기', colSpan: 'col-span-3' },
 ];
 
+type AppPage = 'home' | 'game' | 'results';
+
 export function MobileAppShell() {
   // 실시간 다가오는 추첨 회차 정보 (매주 토요일 20:45 추첨 마감 시 자동 신규 회차 전환)
   const [roundInfo, setRoundInfo] = useState(() => getUpcomingLottoRound(new Date()));
   const activeRound = roundInfo.round;
 
   const [activeMode, setActiveMode] = useState<GAME_MODE>(GAME_MODE.M01);
+  const [page, setPage] = useState<AppPage>('home');
+  const lastOpenedResultNonce = useRef<number | null>(null);
 
   // 각 모드 진행 상태 보존 (탭 전환 시 상태 유지)
   const [sudokuState, setSudokuState] = useState<StandardSudokuState>(() =>
@@ -226,7 +231,7 @@ export function MobileAppShell() {
 
   // 데스크톱 환경 키보드 숫자 입력 보조 (M01 활성 시)
   useEffect(() => {
-    if (activeMode !== GAME_MODE.M01) return;
+    if (page !== 'game' || activeMode !== GAME_MODE.M01) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) {
         return;
@@ -239,7 +244,7 @@ export function MobileAppShell() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeMode, handleClearSudokuCell, handleInputSudokuDigit]);
+  }, [activeMode, page, handleClearSudokuCell, handleInputSudokuDigit]);
 
   // --- M02: 12지간 나침반 핸들러 ---
   const handleSpinCompass = useCallback(
@@ -436,6 +441,32 @@ export function MobileAppShell() {
   // --- 현재 활성 모드의 결과 및 보관함 저장 ---
   const currentResult = resultsByMode[activeMode] ?? null;
 
+  // 나침반은 게임 화면의 6대 기운 산출 근거를 먼저 보여준다.
+  useEffect(() => {
+    if (page !== 'game' || !currentResult || activeMode === GAME_MODE.M02) return;
+    if (lastOpenedResultNonce.current === currentResult.extractedNonce) return;
+    lastOpenedResultNonce.current = currentResult.extractedNonce;
+    setPage('results');
+  }, [activeMode, currentResult, page]);
+
+  const openGame = (mode: GAME_MODE) => {
+    playTapSound();
+    lastOpenedResultNonce.current = resultsByMode[mode]?.extractedNonce ?? null;
+    setActiveMode(mode);
+    setPage('game');
+    window.scrollTo(0, 0);
+  };
+
+  const openResults = (mode?: GAME_MODE) => {
+    playTapSound();
+    const latestMode = Object.values(resultsByMode).sort(
+      (a, b) => b.extractedNonce - a.extractedNonce
+    )[0]?.mode;
+    setActiveMode(mode ?? latestMode ?? activeMode);
+    setPage('results');
+    window.scrollTo(0, 0);
+  };
+
   const alreadySavedInRound = useMemo(() => {
     if (!currentResult) return false;
     const roundGames = history[activeRound] ?? [];
@@ -526,40 +557,49 @@ export function MobileAppShell() {
           </p>
         </header>
 
-        {/* CMP-002: 5대 게임 모드 전환 탭 그리드 (한눈에 보이는 3+2 구성, 48px 터치 영역) */}
-        <nav
-          aria-label="추출 방식 선택"
-          className="bg-[#FBF9F5] border-b border-[#E5E7EB] px-4 pb-3.5"
-        >
-          <div className="grid grid-cols-6 gap-1.5 rounded-[14px] bg-[#F3EFEA] p-1.5 border border-[#E5E2E1]">
-            {MODE_TABS.map((tab) => {
-              const isActive = activeMode === tab.code;
-              return (
-                <button
-                  key={tab.code}
-                  type="button"
-                  onClick={() => {
-                    playTapSound();
-                    setActiveMode(tab.code);
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={[
-                    tab.colSpan,
-                    'min-h-[48px] rounded-[10px] px-2 py-2 text-[16px] font-bold transition-all whitespace-nowrap',
-                    isActive
-                      ? 'bg-[#D97706] text-white elevation-2-gold'
-                      : 'bg-white/70 text-[#554336] hover:bg-white hover:text-[#1A1A1A]',
-                  ].join(' ')}
-                >
-                  {tab.buttonLabel}
-                </button>
-              );
-            })}
+        <nav aria-label="화면 이동" className="bg-[#FBF9F5] border-b border-[#E5E7EB] px-4 pb-3">
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => { setPage('home'); window.scrollTo(0, 0); }}
+              aria-current={page === 'home' ? 'page' : undefined}
+              className={`min-h-[48px] rounded-[12px] px-3 text-[17px] font-bold ${page === 'home' ? 'btn-primary-gold' : 'btn-secondary-hanji'}`}>
+              게임 선택
+            </button>
+            <button type="button" onClick={() => openResults()}
+              aria-current={page === 'results' ? 'page' : undefined}
+              className={`min-h-[48px] rounded-[12px] px-3 text-[17px] font-bold ${page === 'results' ? 'btn-primary-gold' : 'btn-secondary-hanji'}`}>
+              추출 번호 · 보관함
+            </button>
           </div>
         </nav>
 
         {/* 메인 스크롤 콘텐츠 (space-xl: 24px 수직 리듬, 16px 좌우 여백) */}
         <main className="flex-1 px-4 py-5 space-y-6">
+          {page === 'home' && (
+            <section aria-label="게임 선택" className="space-y-3">
+              <div>
+                <h2 className="text-[24px] font-extrabold text-[#1A1A1A]">게임을 선택하세요</h2>
+                <p className="text-[16px] text-[#554336]">게임마다 별도 화면에서 번호를 추출할 수 있어요.</p>
+              </div>
+              {MODE_TABS.map((tab) => (
+                <button key={tab.code} type="button" onClick={() => openGame(tab.code)}
+                  className="elevation-1 flex min-h-[88px] w-full items-center justify-between gap-3 rounded-[16px] px-5 py-4 text-left">
+                  <span>
+                    <span className="block text-[20px] font-extrabold text-[#1A1A1A]">{GAME_MODE_META[tab.code].label}</span>
+                    <span className="block text-[16px] text-[#554336]">{GAME_MODE_META[tab.code].subtitle}</span>
+                  </span>
+                  <span className="shrink-0 text-[18px] font-bold text-[#8D4B00]">시작 ›</span>
+                </button>
+              ))}
+            </section>
+          )}
+
+          {page === 'game' && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-[22px] font-extrabold text-[#1A1A1A]">{GAME_MODE_META[activeMode].label}</h2>
+                <button type="button" onClick={() => { setPage('home'); window.scrollTo(0, 0); }}
+                  className="btn-secondary-hanji min-h-[48px] rounded-[12px] px-3 text-[16px] font-bold">다른 게임</button>
+              </div>
           {/* CMP-003: 선택된 모드 뷰포트 (진행 상태 보존) */}
           <section aria-label={GAME_MODE_META[activeMode].label}>
             {activeMode === GAME_MODE.M01 && (
@@ -614,26 +654,46 @@ export function MobileAppShell() {
               />
             )}
           </section>
+              {currentResult && (
+                <button type="button" onClick={() => openResults(activeMode)}
+                  className="btn-primary-gold min-h-[54px] w-full rounded-[12px] text-[18px] font-bold">
+                  추출 번호 보기
+                </button>
+              )}
+            </div>
+          )}
 
-          {/* CMP-004: 하단 공통 로또 볼 결과 트레이 */}
-          <ResultBallTray
-            result={currentResult}
-            activeRound={activeRound}
-            alreadySavedInRound={alreadySavedInRound}
-            onSaveToRound={handleSaveToCurrentRound}
-          />
-
-          {/* CMP-005: 하단 회차별 롤링 보관함 */}
-          <HistoryDrawerSection
-            recentRounds={roundInfo.recentRounds}
-            selectedRound={selectedHistoryRound}
-            activeRound={activeRound}
-            hasActiveBoardProgress={hasActiveBoardProgress}
-            history={history}
-            onSelectRound={setSelectedHistoryRound}
-            onDeleteGame={handleDeleteSavedGame}
-            onResetRound={handleResetRound}
-          />
+          {page === 'results' && (
+            <section aria-label="추출 번호와 보관함" className="space-y-5">
+              <div>
+                <h2 className="text-[24px] font-extrabold text-[#1A1A1A]">추출한 로또 번호</h2>
+                <p className="text-[16px] text-[#554336]">게임별 최신 번호와 저장한 번호를 확인하세요.</p>
+              </div>
+              <div className="flex gap-2 overflow-x-auto pb-1" aria-label="게임별 결과 선택">
+                {MODE_TABS.map((tab) => (
+                  <button key={tab.code} type="button" onClick={() => setActiveMode(tab.code)}
+                    aria-pressed={activeMode === tab.code}
+                    className={`min-h-[48px] shrink-0 rounded-[12px] px-3 text-[16px] font-bold ${activeMode === tab.code ? 'btn-primary-gold' : 'btn-secondary-hanji'}`}>
+                    {tab.buttonLabel}{resultsByMode[tab.code] ? ' ●' : ''}
+                  </button>
+                ))}
+              </div>
+              <ResultBallTray result={currentResult} activeRound={activeRound}
+                alreadySavedInRound={alreadySavedInRound} onSaveToRound={handleSaveToCurrentRound} />
+              {!currentResult && (
+                <button type="button" onClick={() => openGame(activeMode)}
+                  className="btn-primary-gold min-h-[54px] w-full rounded-[12px] text-[18px] font-bold">
+                  {GAME_MODE_META[activeMode].shortLabel} 게임하기
+                </button>
+              )}
+              <TossBannerAd />
+              <HistoryDrawerSection recentRounds={roundInfo.recentRounds}
+                selectedRound={selectedHistoryRound} activeRound={activeRound}
+                hasActiveBoardProgress={hasActiveBoardProgress} history={history}
+                onSelectRound={setSelectedHistoryRound} onDeleteGame={handleDeleteSavedGame}
+                onResetRound={handleResetRound} />
+            </section>
+          )}
         </main>
 
         {/* 조용한 하단 안내 푸터 (16px floor 준수) */}

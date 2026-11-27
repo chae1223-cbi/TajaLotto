@@ -51,9 +51,9 @@ export function YutBoardView({
   })();
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-2.5">
       {/* CMP-301: 투구 및 채집 현황 헤더 카드 */}
-      <div className="elevation-1 rounded-[16px] p-4">
+      <div className="elevation-1 order-1 rounded-[16px] px-3 py-2.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2.5">
             <span
@@ -73,27 +73,24 @@ export function YutBoardView({
           </span>
         </div>
 
-        <div className="mt-2.5 pt-2.5 border-t border-[#E5E7EB] flex items-center justify-between gap-2 flex-wrap text-[16px] text-[#554336]">
-          <span>기본 6회 + 꽝 보너스 최대 {YUT_MAX_BONUS_THROWS}회</span>
-          {state.bonusThrowsGranted > 0 && (
-            <span className="dancheong-badge-red rounded-full px-3 py-0.5 text-[16px] font-bold">
-              보너스 +{state.bonusThrowsGranted}회
-            </span>
-          )}
-        </div>
+        {state.bonusThrowsGranted > 0 && (
+          <p className="mt-1 text-[16px] font-bold text-[#BB0112]">
+            꽝 보너스 +{state.bonusThrowsGranted}/{YUT_MAX_BONUS_THROWS}회
+          </p>
+        )}
       </div>
 
       {/* CMP-302: 50칸 확장 윷놀이 말판 */}
       <section
         aria-label="50칸 확장 윷놀이 말판"
-        className="elevation-1 rounded-[16px] p-3.5"
+        className="elevation-1 order-3 rounded-[16px] p-2.5"
       >
-        <div className="flex items-center justify-between gap-2 text-[16px] text-[#554336] mb-2.5 flex-wrap">
+        <div className="flex items-center justify-between gap-2 text-[16px] text-[#554336] mb-1.5 flex-wrap">
           <span className="font-bold text-[#1A1A1A]">50칸 확장 윷판</span>
           <span className="font-medium">백도(X) = 꽝 · 해당 번호 제외</span>
         </div>
 
-        <div className="relative mx-auto w-full aspect-square rounded-[12px] bg-[#F6F1E6] border-[1.5px] border-[#DBC2B0] overflow-hidden">
+        <div className="relative mx-auto w-full max-w-[min(100%,42dvh)] aspect-square rounded-[12px] bg-[#F6F1E6] border-[1.5px] border-[#DBC2B0] overflow-hidden">
           <svg
             viewBox="0 0 380 380"
             className="w-full h-full select-none"
@@ -298,7 +295,7 @@ export function YutBoardView({
         </div>
 
         {/* 채집된 번호 순서 미니 표시 (16px 폰트 보장) */}
-        <div className="mt-3.5 flex items-center justify-between gap-2 text-[16px]">
+        <div className="mt-2 flex items-center justify-between gap-2 text-[16px]">
           <span className="font-bold text-[#1A1A1A] shrink-0">채집 순서</span>
           <div className="flex items-center gap-1.5 flex-wrap justify-end tabular-nums">
             {Array.from({ length: YUT_TARGET_NUMBERS }, (_, i) => {
@@ -324,7 +321,7 @@ export function YutBoardView({
       {/* CMP-303: 4개 윷가락 투구 애니메이션 영역 & 결과 배너 */}
       <section
         aria-label="윷가락 투구 결과 영역"
-        className="elevation-1 rounded-[16px] p-4"
+        className="elevation-1 order-4 rounded-[16px] p-4"
       >
         <div className="flex items-center justify-between gap-2 text-[16px] mb-3 flex-wrap">
           <span className="font-semibold text-[#554336]">윷가락 4개 (X = 백도)</span>
@@ -410,7 +407,7 @@ export function YutBoardView({
       </section>
 
       {/* CMP-304: 윷 던지기 메인 버튼 (54px Imperial Gold) 및 새 판 깔기 보조 버튼 */}
-      <div className="flex items-center gap-3">
+      <div className="order-2 flex items-center gap-3">
         <button
           type="button"
           disabled={state.isFinished || isThrowing}

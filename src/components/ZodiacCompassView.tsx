@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Compass } from 'lucide-react';
 import {
   SEED_FACTOR,
@@ -47,6 +47,13 @@ export function ZodiacCompassView({
   onSpinCompass,
 }: ZodiacCompassViewProps) {
   const [nowDate, setNowDate] = useState<Date>(() => new Date());
+  const resultSectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (lastResult && !isSpinning) {
+      resultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [lastResult, isSpinning]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -385,6 +392,7 @@ export function ZodiacCompassView({
       {/* CMP-205: 6대 기운 산출 근거 리스트 */}
       {lastResult && !isSpinning && (
         <section
+          ref={resultSectionRef}
           aria-label="6대 기운 산출 근거"
           className="elevation-1 rounded-[16px] p-5"
         >
